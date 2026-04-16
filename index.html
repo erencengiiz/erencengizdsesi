@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>D Sesi Macerası - Maarif Modeli Kusursuz Sürüm</title>
+    <style>
+        /* GENEL AYARLAR VE ÇİÇEKLİ ARKA PLAN */
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: #e0f7fa;
+            background-image: radial-gradient(#ffeb3b 15%, transparent 16%), radial-gradient(#ffeb3b 15%, transparent 16%);
+            background-size: 60px 60px; background-position: 0 0, 30px 30px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow-x: hidden; text-align: center; position: relative;
+            user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+
+        .bg-emojis { position: absolute; font-size: 3rem; z-index: -1; opacity: 0.6; animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        .e1 { top: 5%; left: 5%; } .e2 { top: 15%; right: 10%; } .e3 { bottom: 10%; left: 15%; font-size: 4rem;}
+        .e4 { bottom: 5%; right: 5%; } .e5 { top: 40%; left: 3%; } .e6 { top: 50%; right: 4%; font-size: 3.5rem;}
+        .e7 { top: 8%; left: 40%; font-size: 2.5rem;} .e8 { bottom: 15%; right: 35%; }
+
+        /* ANA KUTU */
+        .app-container {
+            background-color: rgba(255, 255, 255, 0.95); border-radius: 25px; padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 95%; max-width: 900px;
+            border: 6px dashed #ff9800; position: relative; z-index: 10;
+        }
+
+        h1 { color: #d32f2f; font-size: 2.5rem; margin-bottom: 10px; }
+        h2 { color: #1976d2; font-size: 1.8rem; }
+        p { font-size: 1.2rem; color: #333; }
+
+        /* BUTONLAR */
+        button {
+            background-color: #4CAF50; color: white; border: none; padding: 12px 20px; font-size: 1.2rem;
+            border-radius: 20px; cursor: pointer; margin: 8px; transition: transform 0.2s;
+            box-shadow: 0 6px 0 #388E3C; font-family: inherit; font-weight: bold; width: 80%; max-width: 300px;
+        }
+        button:active { transform: translateY(6px); box-shadow: none; }
+        .btn-blue { background-color: #2196F3; box-shadow: 0 6px 0 #1976D2; }
+        .btn-orange { background-color: #FF9800; box-shadow: 0 6px 0 #F57C00; }
+        .btn-red { background-color: #f44336; box-shadow: 0 6px 0 #d32f2f; }
+        .btn-purple { background-color: #9C27B0; box-shadow: 0 6px 0 #7B1FA2; }
+        .hidden { display: none !important; }
+
+        /* BÖLÜM TASARIMLARI (Test, Sepet, Ölçme) */
+        .recognition-grid, .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 10px; }
+        @media (min-width: 600px) { .recognition-grid, .quiz-grid { grid-template-columns: repeat(3, 1fr); } }
+        
+        .recognition-grid { max-height: 350px; overflow-y: auto; padding: 10px; border-radius: 15px; background: rgba(0,0,0,0.02);}
+        
+        .recognition-card, .quiz-box {
+            background: #fff9c4; border-radius: 15px; padding: 15px 5px; border: 3px solid #fbc02d;
+            font-size: 1.4rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.3s;
+        }
+        .recognition-card span, .quiz-box span { font-size: 3.5rem; margin-bottom: 5px; }
+        
+        .quiz-box { background: #e1bee7; border-color: #ab47bc; }
+        .quiz-box.correct { background-color: #c8e6c9; border-color: #4CAF50; pointer-events: none; transform: scale(1.05);}
+        .quiz-box.wrong { background-color: #ffcdd2; border-color: #f44336; pointer-events: none; animation: shake 0.5s; }
+
+        .drag-area { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;}
+        .drag-item { font-size: 3rem; cursor: pointer; padding: 10px; background: #fff; border: 3px solid #2196F3; border-radius: 15px; transition: 0.3s ease-out; }
+        .basket { width: 200px; height: 120px; margin: 0 auto; background: #8D6E63; border: 6px solid #5D4037; border-radius: 20px 20px 50px 50px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: white; position: relative; overflow: hidden; }
+        .basket-items { position: absolute; font-size: 2.5rem; bottom: 5px; letter-spacing: -5px;}
+        .fly-to-basket { transform: translateY(150px) scale(0.2) !important; opacity: 0; }
+
+        /* BALON OYUNU */
+        .balloon-game-area {
+            position: relative; width: 100%; height: 350px; background: #87CEEB; border-radius: 20px; border: 4px solid #4CAF50; overflow: hidden;
+            background-image: linear-gradient(to bottom, #87CEEB, #e0f7fa); touch-action: none;
+        }
+        .balloon {
+            position: absolute; bottom: -80px; padding: 15px 10px; min-width: 60px; background-color: #ff5252; color: white; font-size: 1.4rem; font-weight: bold;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; cursor: pointer; box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.2);
+            animation: flyUp linear forwards; display: flex; justify-content: center; align-items: center; z-index: 2;
+        }
+        .balloon::after { content: ''; position: absolute; bottom: -20px; left: 50%; width: 2px; height: 25px; background: #fff; }
+        @keyframes flyUp { to { bottom: 120%; } }
+        .score-board { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9); padding: 5px 10px; border-radius: 10px; font-size: 1.2rem; font-weight: bold; z-index: 5; border: 2px solid #333;}
+        #stage-indicator { position: absolute; top: 10px; left: 10px; background: #FF9800; color: white; padding: 5px 10px; border-radius: 10px; font-size: 1.2rem; font-weight: bold; z-index: 5; border: 2px solid #E65100;}
+
+        /* ÖLÇME DEĞERLENDİRME */
+        .eval-container { display: flex; flex-direction: column; gap: 15px; align-items: center; margin-top: 15px; }
+        .eval-pool { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 15px; background: #fff3e0; border-radius: 15px; width: 100%; border: 3px dashed #ffb74d; box-sizing: border-box;}
+        .eval-answer-box { display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 70px; width: 100%; background: #e8f5e9; border: 4px solid #81c784; border-radius: 15px; padding: 10px; box-sizing: border-box;}
+        .eval-piece { background: #FF9800; color: white; padding: 10px 15px; font-size: 1.5rem; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 0 #E65100; transition: transform 0.1s;}
+        .eval-piece:active { transform: translateY(4px); box-shadow: none; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+        .confetti-piece { position: fixed; width: 10px; height: 10px; z-index: 9999; pointer-events: none; border-radius: 2px; }
+        
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #FF9800; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F57C00; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-emojis e1">🌸</div><div class="bg-emojis e2">🐞</div><div class="bg-emojis e3">🌻</div>
+    <div class="bg-emojis e4">🌼</div><div class="bg-emojis e5">🌷</div><div class="bg-emojis e6">🐝</div>
+
+    <div class="app-container">
+        <div id="page-welcome">
+            <h1>Merhaba! Hoş Geldiniz! 🎈</h1>
+            <p>Bugün 'D' sesiyle harika oyunlar oynayacağız.</p>
+            <button onclick="showPage('page-menu')">Hadi Başlayalım!</button>
+        </div>
+
+        <div id="page-menu" class="hidden">
+            <h2>Nereye Gitmek İstersin? 🤔</h2>
+            <button class="btn-blue" onclick="showPage('page-recognition')">1. Sesleri Tanı</button>
+            <button class="btn-orange" onclick="startQuiz()">2. Sesi Ayırt Etme</button>
+            <button class="btn-blue" style="background:#00BCD4;" onclick="startTapDrop()">3. 'D' Sepeti Oyunu</button>
+            <button class="btn-red" onclick="startBalloonGame()">4. Balon Patlatmaca</button>
+            <button class="btn-purple" onclick="startEval()">5. Ölçme & Değerlendirme</button>
+            <br>
+            <button onclick="showPage('page-welcome')" style="background-color: #9e9e9e;">Ana Sayfa</button>
+        </div>
+
+        <div id="page-recognition" class="hidden">
+            <h2>'D' Sesi Her Yerde! 🌟</h2>
+            <p>Aşağıya kaydır, emojilere dokun ve 'D' sesini bul!</p>
+            <div class="recognition-grid">
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🍅</span><b>Domates</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🍦</span><b>Dondurma</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>👴</span><b>Dede</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🏞️</span><b>Dere</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🫐</span><b>Dut</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>💨</span><b>Duman</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>📺</span><b>Dizi</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>4️⃣</span><b>Dört</b></div>
+                
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🦆</span><b>Ördek</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🐱</span><b>Kedi</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🪑</span><b>Minder</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🪵</span><b>Odun</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🚪</span><b>Oda</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>7️⃣</span><b>Yedi</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>👣</span><b>Adım</b></div>
+                
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>📛</span><b>Ad</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🪪</span><b>Soyad</b></div>
+                <div class="recognition-card" onclick="shootConfettiCenter()"><span>🔢</span><b>Kod</b></div>
+            </div>
+            <br>
+            <button class="btn-orange" onclick="showPage('page-menu')">Menüye Dön</button>
+        </div>
+
+        <div id="page-quiz" class="hidden">
+            <h2 id="quiz-instruction">Yönerge</h2>
+            <div class="quiz-grid" id="quiz-grid"></div>
+            <br>
+            <button id="next-btn" class="hidden btn-orange" onclick="nextQuizPage()">Sonraki Aşama ➡️</button>
+            <button onclick="showPage('page-menu')" style="background-color: #9e9e9e;">Menüye Dön</button>
+        </div>
+
+        <div id="page-tapdrop" class="hidden">
+            <h2>'D' Sepeti Oyunu 🧺</h2>
+            <p style="font-size: 1.2rem; font-weight: bold; color: #d32f2f;">İçinde 'D' sesi olanlara dokun ve onları sepete at!</p>
+            <div class="drag-area" id="tap-items"></div>
+            <div class="basket" id="basket"><span id="basket-text">D SEPETİ</span><div class="basket-items" id="basket-items"></div></div>
+            <br>
+            <button id="btn-basket-done" class="hidden btn-orange" onclick="showPage('page-menu')">Menüye Dön</button>
+            <button onclick="showPage('page-menu')" style="background-color: #9e9e9e;">Çıkış</button>
+        </div>
+
+        <div id="page-balloon" class="hidden">
+            <h2 id="balloon-title">1. Aşama: BAŞINDA 'D' Olanlar 🎈</h2>
+            <p id="balloon-desc">Uçan balonlardan doğru olanı yakala!</p>
+            <div class="balloon-game-area" id="balloon-area">
+                <div id="stage-indicator">Aşama: 1</div>
+                <div class="score-board">Puan: <span id="balloon-score">0</span> / 5</div>
+            </div>
+            <br>
+            <button id="btn-balloon-next" class="hidden btn-blue" onclick="nextBalloonStage()">Sonraki Aşama ➡️</button>
+            <button id="btn-balloon-done" class="hidden btn-orange" onclick="stopBalloonGame(); showPage('page-menu')">Harika! Menüye Dön</button>
+            <button onclick="stopBalloonGame(); showPage('page-menu')" style="background-color: #9e9e9e;">Oyundan Çık</button>
+        </div>
+
+        <div id="page-eval" class="hidden">
+            <h2>Hadi Birleştirelim! 🧩</h2>
+            <p id="eval-instruction">Kutulara dokunarak kelimeyi oluştur!</p>
+            <div class="eval-container">
+                <div class="eval-pool" id="eval-pool"></div>
+                <div class="eval-answer-box" id="eval-answer-box"></div>
+            </div>
+            <br>
+            <button id="btn-eval-check" class="btn-blue" onclick="checkEvalAnswer()">Kontrol Et ✅</button>
+            <button id="btn-eval-next" class="hidden btn-orange" onclick="nextEvalPage()">Sonraki Soru ➡️</button>
+            <button onclick="showPage('page-menu')" style="background-color: #9e9e9e;">Çıkış</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- GENEL SİSTEM & KONFETİ ---
+        function showPage(pageId) {
+            document.querySelectorAll('.app-container > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+        function shootConfetti(x, y) {
+            const colors = ['#ff4081', '#00bcd4', '#4caf50', '#ffeb3b', '#ff9800', '#9c27b0'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div'); confetti.className = 'confetti-piece';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = x + 'px'; confetti.style.top = y + 'px'; document.body.appendChild(confetti);
+                const angle = Math.random() * Math.PI * 2; const velocity = 5 + Math.random() * 15;
+                let vx = Math.cos(angle) * velocity; let vy = Math.sin(angle) * velocity - 10; 
+                let posX = x; let posY = y; let opacity = 1; let rotation = Math.random() * 360;
+                const animate = () => {
+                    posX += vx; posY += vy; vy += 0.8; opacity -= 0.02; rotation += vx;
+                    confetti.style.transform = `translate(${posX - x}px, ${posY - y}px) rotate(${rotation}deg)`;
+                    confetti.style.opacity = opacity;
+                    if (opacity > 0) requestAnimationFrame(animate); else confetti.remove();
+                };
+                requestAnimationFrame(animate);
+            }
+        }
+        function shootConfettiCenter() { shootConfetti(window.innerWidth/2, window.innerHeight/2); }
+
+        // --- 2. TEST OYUNU ---
+        const quizData = [
+            { q: "1️⃣ Hangi kelimeler 'D' ile BAŞLAR?", ans: [{w:"Domates", e:"🍅", c:true}, {w:"Elma", e:"🍎", c:false}, {w:"Dondurma", e:"🍦", c:true}, {w:"Anne", e:"👩", c:false}, {w:"Dere", e:"🏞️", c:true}, {w:"Kalem", e:"✏️", c:false}] },
+            { q: "2️⃣ Hangilerinin ORTASINDA 'D' vardır?", ans: [{w:"Ördek", e:"🦆", c:true}, {w:"Kutu", e:"📦", c:false}, {w:"Masa", e:"🪑", c:false}, {w:"Adım", e:"👣", c:true}, {w:"Yılan", e:"🐍", c:false}, {w:"Kedi", e:"🐱", c:true}] },
+            { q: "3️⃣ Hangilerinde İKİ TANE 'D' vardır?", ans: [{w:"Dede", e:"👴", c:true}, {w:"Duman", e:"💨", c:false}, {w:"Düdük", e:"🪈", c:true}, {w:"Deri", e:"🧵", c:false}, {w:"Dudak", e:"👄", c:true}, {w:"Odun", e:"🪵", c:false}] },
+            { q: "4️⃣ Hangilerinde 'D' SONDA bulunur?", ans: [{w:"Ad", e:"📛", c:true}, {w:"Umut", e:"🌟", c:false}, {w:"Soyad", e:"🪪", c:true}, {w:"Süt", e:"🥛", c:false}, {w:"Kod", e:"🔢", c:true}, {w:"Kutu", e:"📦", c:false}] },
+            { q: "5️⃣ Dikkat! Hangisinde 'D' HİÇ YOKTUR?", ans: [{w:"Limon", e:"🍋", c:true}, {w:"Mandalina", e:"🍊", c:false}, {w:"Kurt", e:"🐺", c:true}, {w:"Ördek", e:"🦆", c:false}, {w:"Tren", e:"🚆", c:true}, {w:"Daire", e:"⭕", c:false}] }
+        ];
+        let currentQ = 0; let testCorrect = 0;
+        function startQuiz() { currentQ = 0; loadQuiz(); showPage('page-quiz'); }
+        function loadQuiz() {
+            testCorrect = 0; document.getElementById('next-btn').classList.add('hidden');
+            const grid = document.getElementById('quiz-grid'); grid.innerHTML = '';
+            document.getElementById('quiz-instruction').innerText = quizData[currentQ].q;
+            quizData[currentQ].ans.forEach(opt => {
+                const box = document.createElement('div'); box.className = 'quiz-box'; box.innerHTML = `<span>${opt.e}</span> <b>${opt.w}</b>`;
+                box.onclick = e => {
+                    if (opt.c) { box.classList.add('correct'); testCorrect++; shootConfetti(e.clientX, e.clientY);
+                        if(testCorrect === 3) { document.getElementById('next-btn').classList.remove('hidden'); setTimeout(shootConfettiCenter, 300); }
+                    } else { box.classList.add('wrong'); setTimeout(() => box.classList.remove('wrong'), 500); }
+                }; grid.appendChild(box);
+            });
+        }
+        function nextQuizPage() { currentQ++; if (currentQ < quizData.length) loadQuiz(); else { shootConfettiCenter(); showPage('page-menu'); } }
+
+        // --- 3. DOKUNMATİK SEPET ---
+        const basketItems = [ { w: "Dede", e: "👴", isD: true }, { w: "Elma", e: "🍎", isD: false }, { w: "Odun", e: "🪵", isD: true }, { w: "Kutu", e: "📦", isD: false }, { w: "Dudak", e: "👄", isD: true }, { w: "Armut", e: "🍐", isD: false } ];
+        let dInBasket = 0;
+        function startTapDrop() {
+            dInBasket = 0; document.getElementById('btn-basket-done').classList.add('hidden'); document.getElementById('basket-items').innerHTML = '';
+            document.getElementById('basket-text').style.display = 'block'; const tapArea = document.getElementById('tap-items'); tapArea.innerHTML = '';
+            basketItems.sort(() => Math.random() - 0.5);
+            basketItems.forEach(item => {
+                let el = document.createElement('div'); el.className = 'drag-item'; el.innerText = item.e;
+                el.onclick = function(e) {
+                    if (item.isD) { el.classList.add('fly-to-basket');
+                        setTimeout(() => { el.style.display = 'none'; document.getElementById('basket-text').style.display = 'none'; document.getElementById('basket-items').innerText += item.e; shootConfettiCenter(); dInBasket++;
+                            if(dInBasket === 3) setTimeout(() => { shootConfettiCenter(); document.getElementById('btn-basket-done').classList.remove('hidden'); }, 500);
+                        }, 300);
+                    } else { el.style.animation = "shake 0.5s"; setTimeout(() => el.style.animation = "", 500); }
+                }; tapArea.appendChild(el);
+            }); showPage('page-tapdrop');
+        }
+
+        // --- 4. BALON PATLATMACA (Gerçek Meyve Ninjası Kuyruk Algoritması) ---
+        let balloonInterval; let balloonScore = 0; let balloonStage = 1;
+        let balloonQueue = []; // Karışık balon torbası
+        
+        const stageData = {
+            1: { title: "1. Aşama: BAŞINDA 'D' Olanlar 🎈", wordsD: ["Dede", "Dere", "Dut", "Duman", "Dondurma", "Dizi"], wordsNoD: ["Elma", "Anne", "Nine", "Kutu", "Yılan", "Tren"] },
+            2: { title: "2. Aşama: ORTASINDA 'D' Olanlar 🎈", wordsD: ["Kedi", "Ördek", "Minder", "Odun", "Adım", "Yedi"], wordsNoD: ["Armut", "Orman", "Kalem", "Masa", "Süt", "İnek"] },
+            3: { title: "3. Aşama: SONUNDA 'D' Olanlar 🎈", wordsD: ["Ad", "Kod", "Soyad", "Red", "Öd"], wordsNoD: ["At", "Kel", "Süt", "Yön", "Ok"] }
+        };
+
+        const balloonColors = ["#FF5252", "#FF4081", "#E040FB", "#448AFF", "#64FFDA", "#FFD740", "#FFAB40"];
+
+        function startBalloonGame() {
+            balloonStage = 1; initBalloonStage(); showPage('page-balloon');
+        }
+
+        function generateQueue(stage) {
+            let combined = [];
+            let dWords = [...stageData[stage].wordsD];
+            let noDWords = [...stageData[stage].wordsNoD];
+            
+            dWords.forEach(w => combined.push({w: w, isD: true}));
+            noDWords.forEach(w => combined.push({w: w, isD: false}));
+            
+            // İyice karıştır
+            combined.sort(() => Math.random() - 0.5);
+            
+            // Yan yana aynı kelimelerin (veya sürekli D / sürekli D değil) gelmesini kır
+            for(let i=1; i<combined.length; i++) {
+                if(combined[i].w === combined[i-1].w || combined[i].isD === combined[i-1].isD) {
+                    if(i+1 < combined.length && combined[i+1].isD !== combined[i].isD) {
+                        let temp = combined[i]; combined[i] = combined[i+1]; combined[i+1] = temp;
+                    }
+                }
+            }
+            balloonQueue = combined;
+        }
+
+        function initBalloonStage() {
+            balloonScore = 0;
+            generateQueue(balloonStage); // Torbayı doldur
+            
+            document.getElementById('balloon-title').innerText = stageData[balloonStage].title;
+            document.getElementById('stage-indicator').innerText = "Aşama: " + balloonStage;
+            document.getElementById('balloon-score').innerText = "0";
+            document.getElementById('btn-balloon-next').classList.add('hidden');
+            document.getElementById('btn-balloon-done').classList.add('hidden');
+            
+            document.querySelectorAll('.balloon').forEach(b => b.remove());
+            clearInterval(balloonInterval);
+            balloonInterval = setInterval(spawnBalloon, 1200);
+        }
+
+        function spawnBalloon() {
+            if(balloonScore >= 5) return; 
+            
+            if(balloonQueue.length === 0) generateQueue(balloonStage); // Torba biterse yeniden doldur
+            
+            const nextBalloon = balloonQueue.pop(); // Torbadan bir tane çek
+            const area = document.getElementById('balloon-area');
+            
+            const balloon = document.createElement('div'); balloon.className = 'balloon';
+            balloon.innerText = nextBalloon.w; balloon.dataset.hasD = nextBalloon.isD;
+            balloon.style.left = (10 + Math.random() * 70) + '%'; 
+            balloon.style.animationDuration = (4 + Math.random() * 3) + 's';
+            balloon.style.backgroundColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+
+            balloon.onclick = function(e) {
+                if (balloon.dataset.hasD === "true") {
+                    shootConfetti(e.clientX, e.clientY); balloonScore++;
+                    document.getElementById('balloon-score').innerText = balloonScore;
+                    balloon.remove();
+                    
+                    if(balloonScore === 5) { // Hedef 5 skor
+                        clearInterval(balloonInterval);
+                        setTimeout(() => {
+                            shootConfettiCenter();
+                            if(balloonStage < 3) {
+                                document.getElementById('btn-balloon-next').classList.remove('hidden');
+                            } else {
+                                document.getElementById('btn-balloon-done').classList.remove('hidden');
+                            }
+                        }, 300);
+                    }
+                } else {
+                    balloon.style.animation = "shake 0.5s"; balloon.style.backgroundColor = "#333";
+                    setTimeout(() => balloon.style.animation = "", 500);
+                }
+            };
+            area.appendChild(balloon);
+            setTimeout(() => { if(balloon.parentElement) balloon.remove(); }, 8000);
+        }
+
+        function nextBalloonStage() { balloonStage++; initBalloonStage(); }
+        function stopBalloonGame() { clearInterval(balloonInterval); }
+
+        // --- 5. ÖLÇME VE DEĞERLENDİRME ---
+        const evalData = [
+            { type: "hece", instruction: "Hecelere dokunarak kelimeyi oluştur!", parts: ["de", "de"], correct: "dede" },
+            { type: "hece", instruction: "Hecelere dokunarak kelimeyi oluştur!", parts: ["tes", "do", "ma"], correct: "domates" },
+            { type: "hece", instruction: "Hecelere dokunarak kelimeyi oluştur!", parts: ["dur", "don", "ma"], correct: "dondurma" },
+            { type: "hece", instruction: "Karışan heceleri düzelt!", parts: ["dek", "ör"], correct: "ördek" },
+            { type: "hece", instruction: "Karışan heceleri düzelt!", parts: ["der", "min"], correct: "minder" },
+            { type: "kelime", instruction: "Kelimelere dokunarak cümle kur!", parts: ["aldı.", "Dede", "dondurma"], correct: "Dede dondurma aldı." },
+            { type: "kelime", instruction: "Kelimelere dokunarak cümle kur!", parts: ["minderde", "uyudu.", "Kedi"], correct: "Kedi minderde uyudu." },
+            { type: "kelime", instruction: "Uzun cümleyi doğru sırala!", parts: ["Nine", "aldı.", "marketten", "domates"], correct: "Nine marketten domates aldı." },
+            { type: "kelime", instruction: "Uzun cümleyi doğru sırala!", parts: ["oynadı.", "Kedi", "ile", "ördek", "ormanda"], correct: "Kedi ormanda ördek ile oynadı." },
+            { type: "kelime", instruction: "En uzun cümleyi kur!", parts: ["odun", "on", "ormandan", "aldı.", "Dedem", "tane"], correct: "Dedem ormandan on tane odun aldı." }
+        ];
+
+        let currentEval = 0;
+        function startEval() { currentEval = 0; loadEvalPage(); showPage('page-eval'); }
+
+        function loadEvalPage() {
+            document.getElementById('btn-eval-next').classList.add('hidden');
+            document.getElementById('btn-eval-check').classList.remove('hidden');
+            const pool = document.getElementById('eval-pool'); const answerBox = document.getElementById('eval-answer-box');
+            pool.innerHTML = ''; answerBox.innerHTML = '';
+
+            const data = evalData[currentEval];
+            document.getElementById('eval-instruction').innerText = `(${currentEval+1}/10) ${data.instruction}`;
+
+            data.parts.forEach(part => {
+                const piece = document.createElement('div'); piece.className = 'eval-piece'; piece.innerText = part;
+                piece.onclick = function() {
+                    if (piece.parentElement.id === 'eval-pool') answerBox.appendChild(piece);
+                    else pool.appendChild(piece);
+                };
+                pool.appendChild(piece);
+            });
+        }
+
+        function checkEvalAnswer() {
+            const answerBox = document.getElementById('eval-answer-box');
+            const currentAnswer = Array.from(answerBox.children).map(c => c.innerText).join(evalData[currentEval].type === "hece" ? "" : " ");
+            
+            if (currentAnswer === evalData[currentEval].correct) {
+                shootConfettiCenter(); document.getElementById('btn-eval-check').classList.add('hidden');
+                document.getElementById('btn-eval-next').classList.remove('hidden');
+                answerBox.style.backgroundColor = "#c8e6c9";
+            } else {
+                answerBox.style.animation = "shake 0.5s"; answerBox.style.backgroundColor = "#ffcdd2";
+                setTimeout(() => { answerBox.style.animation = ""; answerBox.style.backgroundColor = "#e8f5e9"; }, 500);
+            }
+        }
+
+        function nextEvalPage() {
+            currentEval++;
+            if (currentEval < evalData.length) loadEvalPage();
+            else { shootConfettiCenter(); shootConfettiCenter(); showPage('page-menu'); }
+        }
+    </script>
+</body>
+</html>
